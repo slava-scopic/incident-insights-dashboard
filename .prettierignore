@@ -1,0 +1,30 @@
+# Dependencies
+node_modules
+package-lock.json
+
+# Build outputs
+dist
+build
+*.tsbuildinfo
+.angular
+
+# Coverage
+coverage
+.nyc_output
+
+# Environment files
+.env
+.env.local
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+
+# Docker
+docker-compose*.yml
+
+# Generated files
+*.min.js
+*.min.css
