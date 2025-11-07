@@ -1,6 +1,4 @@
 import dotenv from 'dotenv';
-dotenv.config();
-
 import app from './app';
 import connectMongoDB from './config/mongodb.config';
 import { connectRedis } from './config/redis.config';
@@ -9,6 +7,11 @@ import { EventStorageService } from './services/event-storage.service';
 import { EventIndexingService } from './services/event-indexing.service';
 import { EventsCacheService } from './services/events-cache.service';
 import { DataRetentionService } from './services/data-retention.service';
+import path from 'node:path';
+
+dotenv.config({
+  path: path.resolve(__dirname, '../../../.env')
+});
 
 const PORT = process.env.PORT ?? 3000;
 

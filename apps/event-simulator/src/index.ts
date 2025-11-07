@@ -1,7 +1,10 @@
 import { Kafka, Producer } from 'kafkajs';
 import dotenv from 'dotenv';
+import path from 'node:path';
 
-dotenv.config();
+dotenv.config({
+  path: path.resolve(__dirname, '../../../.env')
+});
 
 const browsers = ['Chrome', 'Firefox', 'Safari', 'Edge'];
 const urls = ['/dashboard', '/profile', '/settings', '/checkout', '/products', '/cart'];

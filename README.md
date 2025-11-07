@@ -209,14 +209,24 @@ Create .env file:
 ```env
 PORT=3000
 NODE_ENV=development
+
+# MongoDB
 MONGODB_URI=mongodb://localhost:27017/incident-insights
+
+# Elasticsearch
 ELASTICSEARCH_NODE=http://localhost:9200
+ELASTICSEARCH_INDEX=incidents
+
+# Redis
 REDIS_HOST=localhost
 REDIS_PORT=6379
+
+# Kafka
 KAFKA_BROKERS=localhost:9092
 KAFKA_TOPIC=frontend-incidents
 KAFKA_GROUP_ID=incident-insights-consumer
-ELASTICSEARCH_INDEX=incidents
+
+# Data retention and cleanup
 DATA_RETENTION_DAYS=7
 CLEANUP_INTERVAL_HOURS=24
 ```
