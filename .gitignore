@@ -35,7 +35,6 @@ jspm_packages/
 # dotenv environment variables file
 .env
 
-# parcel-bundler cache (https://parceljs.org/)
+.angular
 .cache
-
-.claude/
+.claude

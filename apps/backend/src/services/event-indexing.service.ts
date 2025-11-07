@@ -1,9 +1,5 @@
 import { Client } from '@elastic/elasticsearch';
-import { IncidentEvent, IncidentFilter } from '@incident-insights/shared';
 import elasticsearchClient from '../config/elasticsearch.config';
-
-const DEFAULT_PAGE_SIZE = 50;
-const BULK_CHUNK_SIZE = 1000;
 
 export class EventIndexingService {
   private readonly client: Client;
@@ -14,153 +10,175 @@ export class EventIndexingService {
     this.indexName = process.env.ELASTICSEARCH_INDEX || 'incidents';
   }
 
-  async index(event: IncidentEvent & { id: string }): Promise<void> {
+  async ensureIndex(): Promise<void> {
+    try {
+      const indexExists = await this.client.indices.exists({ index: this.indexName });
+
+      if (indexExists) {
+        console.log(`Elasticsearch index '${this.indexName}' already exists`);
+        return;
+      }
+
+      await this.client.indices.create({
+        index: this.indexName,
+        settings: {
+          analysis: {
+            normalizer: {
+              lowercase_normalizer: {
+                type: 'custom',
+                filter: ['lowercase'],
+              },
+            },
+          },
+        },
+        mappings: {
+          properties: {
+            eventId: { type: 'keyword' },
+            timestamp: { type: 'date' },
+            userId: {
+              type: 'text',
+              fields: {
+                keyword: {
+                  type: 'keyword',
+                  ignore_above: 256,
+                  normalizer: 'lowercase_normalizer',
+                },
+              },
+            },
+            browser: {
+              type: 'text',
+              fields: {
+                keyword: {
+                  type: 'keyword',
+                  ignore_above: 256,
+                  normalizer: 'lowercase_normalizer',
+                },
+              },
+            },
+            url: {
+              type: 'text',
+              fields: {
+                keyword: {
+                  type: 'keyword',
+                  ignore_above: 512,
+                },
+              },
+            },
+            errorMessage: { type: 'text' },
+            stackTrace: { type: 'text' },
+          },
+        },
+      });
+      console.log(`Elasticsearch index '${this.indexName}' created with mappings`);
+    } catch (error) {
+      console.error('Failed to ensure Elasticsearch index:', error);
+      throw error;
+    }
+  }
+
+  async indexEvent(eventId: string, event: any): Promise<void> {
     await this.client.index({
       index: this.indexName,
-      id: event.id,
+      id: eventId,
       document: {
+        eventId,
         timestamp: event.timestamp,
-        severity: event.severity,
-        category: event.category,
-        message: event.message,
-        stackTrace: event.stackTrace,
-        url: event.url,
-        userAgent: event.userAgent,
         userId: event.userId,
-        metadata: event.metadata,
+        browser: event.browser,
+        url: event.url,
+        errorMessage: event.errorMessage,
+        stackTrace: event.stackTrace,
       },
     });
   }
 
-  async indexBulk(events: Array<IncidentEvent & { id: string }>): Promise<void> {
-    for (let i = 0; i < events.length; i += BULK_CHUNK_SIZE) {
-      const chunk = events.slice(i, i + BULK_CHUNK_SIZE);
-      const operations = chunk.flatMap((event) => [
-        { index: { _index: this.indexName, _id: event.id } },
-        {
-          timestamp: event.timestamp,
-          severity: event.severity,
-          category: event.category,
-          message: event.message,
-          stackTrace: event.stackTrace,
-          url: event.url,
-          userAgent: event.userAgent,
-          userId: event.userId,
-          metadata: event.metadata,
-        },
-      ]);
+  async searchEvents(
+    filters: any,
+    page: number = 1,
+    pageSize: number = 50
+  ): Promise<{
+    eventIds: string[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }> {
+    const from = (page - 1) * pageSize;
 
-      await this.client.bulk({ operations });
-    }
+    const result = await this.client.search({
+      from,
+      size: pageSize,
+      index: this.indexName,
+      query: this.buildElasticsearchQuery(filters),
+      sort: [{ timestamp: { order: 'desc' } }],
+    });
+
+    const total =
+      typeof result.hits.total === 'number' ? result.hits.total : (result.hits.total?.value ?? 0);
+
+    return {
+      total,
+      page,
+      pageSize,
+      eventIds: result.hits.hits.map((hit: any) => hit._id),
+      totalPages: Math.ceil(total / pageSize),
+    };
   }
 
-  async search(filter: IncidentFilter): Promise<{
-    data: Array<IncidentEvent & { id: string }>;
-    total: number;
-  }> {
+  async getEventsStats(filters: any): Promise<any> {
+    const result = await this.client.search({
+      index: this.indexName,
+      size: 0,
+      query: this.buildElasticsearchQuery(filters),
+      aggs: {
+        byBrowser: {
+          terms: { field: 'browser.keyword' },
+        },
+        byUrl: {
+          terms: { field: 'url.keyword', size: 10 },
+        },
+        errorsOverTime: {
+          date_histogram: {
+            field: 'timestamp',
+            calendar_interval: 'hour',
+          },
+        },
+      },
+    });
+
+    return result.aggregations;
+  }
+
+  private buildElasticsearchQuery(filters: any): any {
     const must: any[] = [];
 
-    if (filter.startDate || filter.endDate) {
-      const range: any = {};
-      if (filter.startDate) {
-        range.gte = filter.startDate.toISOString();
-      }
-      if (filter.endDate) {
-        range.lte = filter.endDate.toISOString();
-      }
-      must.push({ range: { timestamp: range } });
+    if (filters.userId) {
+      // Lowercase the value to match the normalized keyword field
+      must.push({ term: { 'userId.keyword': filters.userId.toLowerCase() } });
     }
-
-    if (filter.severity && filter.severity.length > 0) {
-      must.push({ terms: { severity: filter.severity } });
+    if (filters.browser) {
+      // Lowercase the value to match the normalized keyword field
+      must.push({ term: { 'browser.keyword': filters.browser.toLowerCase() } });
     }
-
-    if (filter.category && filter.category.length > 0) {
-      must.push({ terms: { category: filter.category } });
+    if (filters.url) {
+      must.push({ wildcard: { 'url.keyword': `*${filters.url}*` } });
     }
-
-    if (filter.searchText) {
+    if (filters.keyword) {
       must.push({
         multi_match: {
-          query: filter.searchText,
-          fields: ['message^2', 'stackTrace', 'url'],
-          type: 'best_fields',
+          query: filters.keyword,
+          fields: ['errorMessage', 'stackTrace', 'url'],
           fuzziness: 'AUTO',
         },
       });
     }
-
-    const from = filter.offset || 0;
-    const size = filter.limit || DEFAULT_PAGE_SIZE;
-
-    const response = await this.client.search({
-      index: this.indexName,
-      from,
-      size,
-      query: must.length > 0 ? { bool: { must } } : { match_all: {} },
-      sort: [{ timestamp: { order: 'desc' } }],
-    });
-
-    const data = response.hits.hits.map((hit: any) => ({
-      id: hit._id,
-      ...hit._source,
-      timestamp: new Date(hit._source.timestamp),
-    }));
-
-    const total = typeof response.hits.total === 'number'
-      ? response.hits.total
-      : response.hits.total?.value || 0;
-
-    return { data, total };
-  }
-
-  async getAggregations(filter?: Partial<IncidentFilter>): Promise<{
-    bySeverity: Record<string, number>;
-    byCategory: Record<string, number>;
-  }> {
-    const must: any[] = [];
-
-    if (filter?.startDate || filter?.endDate) {
-      const range: any = {};
-      if (filter.startDate) {
-        range.gte = filter.startDate.toISOString();
-      }
-      if (filter.endDate) {
-        range.lte = filter.endDate.toISOString();
-      }
-      must.push({ range: { timestamp: range } });
+    if (filters.startDate || filters.endDate) {
+      const rangeFilter: any = { range: { timestamp: {} } };
+      if (filters.startDate) rangeFilter.range.timestamp.gte = filters.startDate;
+      if (filters.endDate) rangeFilter.range.timestamp.lte = filters.endDate;
+      must.push(rangeFilter);
     }
 
-    const response = await this.client.search({
-      index: this.indexName,
-      size: 0,
-      query: must.length > 0 ? { bool: { must } } : { match_all: {} },
-      aggs: {
-        by_severity: {
-          terms: { field: 'severity', size: 10 },
-        },
-        by_category: {
-          terms: { field: 'category', size: 10 },
-        },
-      },
-    });
-
-    const bySeverity = (response.aggregations?.by_severity as any)?.buckets.reduce(
-      (acc: Record<string, number>, bucket: any) => {
-        acc[bucket.key] = bucket.doc_count;
-        return acc;
-      },
-      {},
-    ) || {};
-
-    const byCategory = (response.aggregations?.by_category as any)?.buckets.reduce(
-      (acc: Record<string, number>, bucket: any) => {
-        acc[bucket.key] = bucket.doc_count;
-        return acc;
-      },
-      {},
-    ) || {};
-
-    return { bySeverity, byCategory };
+    return must.length > 0 ? { bool: { must } } : { match_all: {} };
   }
 }

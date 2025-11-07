@@ -21,34 +21,63 @@ while true; do
 done
 
 # Create incidents index with mappings
-HTTP_RESPONSE=$(curl -s -w "\n%{http_code}" -X PUT "http://localhost:9200/incidents" 
+HTTP_RESPONSE=$(curl -s -w "\n%{http_code}" -X PUT "http://localhost:9200/incidents" \
   -H 'Content-Type: application/json' \
-  -d '{
-    "settings": {
-      "number_of_shards": 1,
-      "number_of_replicas": 0,
-      "index.max_result_window": 10000
-    },
-    "mappings": {
-      "properties": {
-        "id": { "type": "keyword" },
-        "timestamp": { "type": "date" },
-        "severity": { "type": "keyword" },
-        "category": { "type": "keyword" },
-        "message": {
-          "type": "text",
-          "fields": {
-            "keyword": { "type": "keyword" }
-          }
-        },
-        "stackTrace": { "type": "text" },
-        "url": { "type": "keyword" },
-        "userAgent": { "type": "text" },
-        "userId": { "type": "keyword" },
-        "metadata": { "type": "object", "enabled": false }
+  -d @- <<'EOF' 2>/dev/null
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "index.max_result_window": 10000,
+    "analysis": {
+      "normalizer": {
+        "lowercase_normalizer": {
+          "type": "custom",
+          "filter": ["lowercase"]
+        }
       }
     }
-  }' 2>/dev/null)
+  },
+  "mappings": {
+    "properties": {
+      "eventId": { "type": "keyword" },
+      "timestamp": { "type": "date" },
+      "userId": {
+        "type": "text",
+        "fields": {
+          "keyword": {
+            "type": "keyword",
+            "ignore_above": 256,
+            "normalizer": "lowercase_normalizer"
+          }
+        }
+      },
+      "browser": {
+        "type": "text",
+        "fields": {
+          "keyword": {
+            "type": "keyword",
+            "ignore_above": 256,
+            "normalizer": "lowercase_normalizer"
+          }
+        }
+      },
+      "url": {
+        "type": "text",
+        "fields": {
+          "keyword": {
+            "type": "keyword",
+            "ignore_above": 512
+          }
+        }
+      },
+      "errorMessage": { "type": "text" },
+      "stackTrace": { "type": "text" }
+    }
+  }
+}
+EOF
+)
 HTTP_CODE=$(echo "$HTTP_RESPONSE" | tail -n1)
 RESPONSE_BODY=$(echo "$HTTP_RESPONSE" | head -n-1)
 

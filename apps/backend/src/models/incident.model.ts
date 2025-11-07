@@ -1,58 +1,14 @@
-import mongoose, { Schema, Document } from 'mongoose';
-import { IncidentEvent, IncidentSeverity, IncidentCategory } from '@incident-insights/shared';
+import mongoose, { Document, Schema } from 'mongoose';
 
-export interface IncidentDocument extends Omit<IncidentEvent, 'id'>, Document {
+export interface IncidentEntity extends Document {
+  origin: Object; // Store the complete original payload
+  ingestedAt: Date; // For monitoring
   _id: mongoose.Types.ObjectId;
 }
 
-const incidentSchema = new Schema<IncidentDocument>(
-  {
-    timestamp: {
-      type: Date,
-      required: true,
-      index: true,
-    },
-    severity: {
-      type: String,
-      enum: Object.values(IncidentSeverity),
-      required: true,
-      index: true,
-    },
-    category: {
-      type: String,
-      enum: Object.values(IncidentCategory),
-      required: true,
-      index: true,
-    },
-    message: {
-      type: String,
-      required: true,
-    },
-    stackTrace: {
-      type: String,
-    },
-    url: {
-      type: String,
-      index: true,
-    },
-    userAgent: {
-      type: String,
-    },
-    userId: {
-      type: String,
-      index: true,
-    },
-    metadata: {
-      type: Schema.Types.Mixed,
-    },
-  },
-  {
-    timestamps: true,
-  },
-);
+const RawEventSchema: Schema = new Schema({
+  origin: { type: Schema.Types.Mixed, required: true },
+  ingestedAt: { type: Date, default: Date.now },
+});
 
-incidentSchema.index({ timestamp: -1 });
-incidentSchema.index({ userId: 1, timestamp: -1 });
-incidentSchema.index({ category: 1, severity: 1 });
-
-export const Incident = mongoose.model<IncidentDocument>('Incident', incidentSchema);
+export default mongoose.model<IncidentEntity>('RawEvent', RawEventSchema);

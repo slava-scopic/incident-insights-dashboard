@@ -1,0 +1,42 @@
+[
+  {
+    "timestamp": "2025-01-15T10:10:00Z",
+    "userId": "user-123",
+    "browser": "Chrome",
+    "url": "/dashboard",
+    "errorMessage": "Uncaught TypeError: undefined is not a function",
+    "stackTrace": "at Object.<anonymous> (main.ts:22)"
+  },
+  {
+    "timestamp": "2025-01-15T10:15:30Z",
+    "userId": "user-456",
+    "browser": "Firefox",
+    "url": "/profile",
+    "errorMessage": "Network request failed: 404 Not Found",
+    "stackTrace": "at fetch (api.service.ts:45)"
+  },
+  {
+    "timestamp": "2025-01-15T10:20:15Z",
+    "userId": "user-789",
+    "browser": "Safari",
+    "url": "/settings",
+    "errorMessage": "Cannot read property 'map' of undefined",
+    "stackTrace": "at UserComponent.render (user.component.ts:67)"
+  },
+  {
+    "timestamp": "2025-01-15T10:25:00Z",
+    "userId": "user-123",
+    "browser": "Chrome",
+    "url": "/dashboard",
+    "errorMessage": "Invalid state: Component already destroyed",
+    "stackTrace": "at ComponentManager.update (component-manager.ts:134)"
+  },
+  {
+    "timestamp": "2025-01-15T10:30:45Z",
+    "userId": "user-321",
+    "browser": "Edge",
+    "url": "/checkout",
+    "errorMessage": "Payment processing failed: timeout exceeded",
+    "stackTrace": "at PaymentService.process (payment.service.ts:89)"
+  }
+]

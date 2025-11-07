@@ -1,0 +1,62 @@
+<div class="card">
+  <h2>Errors</h2>
+
+  <div *ngIf="error" class="error">
+    {{ error }}
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    Loading events...
+  </div>
+
+  <div *ngIf="!loading && !error && data">
+    <div style="margin-bottom: 10px; color: #7f8c8d;">
+      Showing {{ data.events.length }} of {{ data.total }} events (Page {{ data.page }} of {{ data.totalPages }})
+    </div>
+
+    <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>User ID</th>
+            <th>Browser</th>
+            <th>URL</th>
+            <th>Error Message</th>
+            <th>Stack Trace</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let event of data.events">
+            <td style="white-space: nowrap;">{{ formatDate(event.timestamp) }}</td>
+            <td><span class="code">{{ event.userId }}</span></td>
+            <td>{{ event.browser }}</td>
+            <td><span class="code truncate">{{ event.url }}</span></td>
+            <td class="truncate">{{ event.errorMessage }}</td>
+            <td><span class="code truncate">{{ event.stackTrace }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" *ngIf="data.totalPages > 1">
+      <button
+        (click)="onPreviousPage()"
+        [disabled]="data.page === 1"
+      >
+        Previous
+      </button>
+      <span>Page {{ data.page }} of {{ data.totalPages }}</span>
+      <button
+        (click)="onNextPage()"
+        [disabled]="data.page === data.totalPages"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && !error && !data" class="loading">
+    No events to display. Use filters to search.
+  </div>
+</div>

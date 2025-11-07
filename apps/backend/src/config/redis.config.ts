@@ -1,8 +1,10 @@
-import { createClient, RedisClientType } from 'redis';
+import { createClient } from 'redis';
 
-let redisClient: RedisClientType | null = null;
+type RedisClient = ReturnType<typeof createClient>;
 
-const connectRedis = async (): Promise<RedisClientType> => {
+let redisClient: RedisClient | null = null;
+
+const connectRedis = async (): Promise<RedisClient> => {
   if (redisClient) {
     return redisClient;
   }
@@ -10,8 +12,8 @@ const connectRedis = async (): Promise<RedisClientType> => {
   try {
     const client = createClient({
       socket: {
-        host: process.env.REDIS_HOST || 'localhost',
-        port: parseInt(process.env.REDIS_PORT || '6379', 10),
+        host: process.env.REDIS_HOST ?? 'localhost',
+        port: Number.parseInt(process.env.REDIS_PORT ?? '6379', 10),
       },
     });
 
@@ -36,7 +38,7 @@ const connectRedis = async (): Promise<RedisClientType> => {
   }
 };
 
-const getRedisClient = (): RedisClientType | null => {
+const getRedisClient = (): RedisClient | null => {
   return redisClient;
 };
 

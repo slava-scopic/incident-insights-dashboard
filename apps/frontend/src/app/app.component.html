@@ -1,0 +1,49 @@
+<div class="container">
+  <div class="header">
+    <h1>Incident Insights Dashboard</h1>
+    <button class="retention-btn" (click)="toggleRetention()">
+      {{ showRetention ? 'Hide' : 'Show' }} Retention Stats
+    </button>
+  </div>
+
+  <!-- Retention Stats Panel -->
+  <div class="card" *ngIf="showRetention && retentionData">
+    <h3>Data Retention Information</h3>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-label">Retention Period:</span>
+        <span class="stat-value">{{ retentionData.retentionDays }} days</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Total Events:</span>
+        <span class="stat-value">{{ retentionData.totalEvents }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Events to Delete:</span>
+        <span class="stat-value">{{ retentionData.eventsToDelete }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Oldest Event:</span>
+        <span class="stat-value">{{ retentionData.oldestEvent ? (retentionData.oldestEvent | date:'short') : 'N/A' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Section -->
+  <app-filters (search)="onSearch($event)"></app-filters>
+
+  <!-- Statistics Widgets -->
+  <app-stats-widget
+    [stats]="statsData"
+    [loading]="statsLoading"
+    [error]="statsError"
+  ></app-stats-widget>
+
+  <!-- Events List -->
+  <app-events-list
+    [data]="eventsData"
+    [loading]="eventsLoading"
+    [error]="eventsError"
+    (pageChange)="onPageChange($event)"
+  ></app-events-list>
+</div>

@@ -1,0 +1,49 @@
+<div class="card">
+  <h2>Statistics</h2>
+
+  <div *ngIf="error" class="error">
+    {{ error }}
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    Loading statistics...
+  </div>
+
+  <div *ngIf="!loading && !error && stats" class="stats-grid">
+    <!-- Total Errors -->
+    <div class="card" style="margin-bottom: 0;">
+      <h3>Total Errors</h3>
+      <div style="font-size: 32px; font-weight: bold; color: #e74c3c; margin-top: 10px;">
+        {{ getTotalErrors() }}
+      </div>
+    </div>
+
+    <!-- Top Browsers -->
+    <div class="card" style="margin-bottom: 0;">
+      <h3>Top 5 Browsers</h3>
+      <div *ngFor="let browser of getTopBrowsers(5)" class="stat-item">
+        <span class="stat-label">{{ browser.key }}</span>
+        <span class="stat-value">{{ browser.doc_count }}</span>
+      </div>
+      <div *ngIf="getTopBrowsers(5).length === 0" class="loading">
+        No data available
+      </div>
+    </div>
+
+    <!-- Top URLs -->
+    <div class="card" style="margin-bottom: 0;">
+      <h3>Top 5 Error URLs</h3>
+      <div *ngFor="let url of getTopUrls(5)" class="stat-item">
+        <span class="stat-label code" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">{{ url.key }}</span>
+        <span class="stat-value">{{ url.doc_count }}</span>
+      </div>
+      <div *ngIf="getTopUrls(5).length === 0" class="loading">
+        No data available
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && !error && !stats" class="loading">
+    No statistics available
+  </div>
+</div>

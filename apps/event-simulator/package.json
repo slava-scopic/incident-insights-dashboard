@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@incident-insights/shared": "^1.0.0",
+    "dotenv": "^16.6.1",
     "kafkajs": "^2.2.4"
   },
   "devDependencies": {

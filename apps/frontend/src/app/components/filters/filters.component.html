@@ -1,0 +1,67 @@
+<div class="card">
+  <h2>Filters</h2>
+  <div class="filter-grid">
+    <div class="form-group">
+      <label for="userId">User ID</label>
+      <input
+        type="text"
+        id="userId"
+        [(ngModel)]="filters.userId"
+        placeholder="e.g., user-790"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="browser">Browser</label>
+      <input
+        type="text"
+        id="browser"
+        [(ngModel)]="filters.browser"
+        placeholder="e.g., Chrome"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="url">URL</label>
+      <input
+        type="text"
+        id="url"
+        [(ngModel)]="filters.url"
+        placeholder="e.g., /profile"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="keyword">Keyword</label>
+      <input
+        type="text"
+        id="keyword"
+        [(ngModel)]="filters.keyword"
+        placeholder="Search in errors..."
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="startDate">Start Date</label>
+      <input
+        type="date"
+        id="startDate"
+        [(ngModel)]="filters.startDate"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="endDate">End Date</label>
+      <input
+        type="date"
+        id="endDate"
+        [(ngModel)]="filters.endDate"
+      />
+    </div>
+  </div>
+
+  <div style="margin-top: 15px;">
+    <button (click)="onSearch()">Search</button>
+    <button class="secondary" (click)="onReset()">Reset</button>
+  </div>
+</div>
