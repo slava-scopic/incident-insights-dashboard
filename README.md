@@ -251,7 +251,7 @@ npm run test:watch --workspace=apps/backend
 - Query building with multiple filter combinations (userId, browser, url, keyword, date range)
 - Case-insensitive filtering logic
 - Fuzzy search functionality
-- Batch loading optimization (single query vs N+1)
+- Batch loading
 - Cache invalidation after data retention cleanup
 - Pagination logic
 - Error handling and edge cases
@@ -327,11 +327,9 @@ npm run build --workspace=apps/frontend
 
 ## Notes
 
-- First API query will be slower (cache miss), subsequent queries are fast
 - Search results include full original events from MongoDB
 - Case-insensitive filtering works for userId and browser
 - Fuzzy search works for error messages and stack traces
-- Frontend is intentionally simple (test task requirement)
 
 ## Potential Improvements Not Implemented
 
@@ -354,7 +352,6 @@ The following features would be useful for production but weren't implemented fo
 - Add fallback when Redis is unavailable - continue serving from MongoDB/Elasticsearch directly
 - Implement circuit breaker pattern for Redis connection
 - Handle high-frequency event ingestion when cache is overloaded - bypass cache and query storage directly
-- Add in-memory cache as L1 cache before Redis
 
 ### Data Management
 - Add event deduplication logic
@@ -392,8 +389,4 @@ The following features would be useful for production but weren't implemented fo
 - Add blue-green deployment strategy
 
 ### Performance
-- Add database query optimization and explain plan analysis
-- Add CDN for frontend static assets
-- Add compression for API responses (already have gzip, could add brotli)
-- Add pagination cursor-based for large datasets
 - Consider read replicas for MongoDB and Elasticsearch
