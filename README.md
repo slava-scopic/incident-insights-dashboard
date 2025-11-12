@@ -49,7 +49,7 @@ npm run dev:all
 
 1. Start infrastructure:
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 Wait about 30 seconds for services to be ready.
@@ -282,7 +282,7 @@ infrastructure/     - Docker configs and init scripts
 
 Check if all Docker services are running:
 ```bash
-docker-compose ps
+docker compose ps
 ```
 
 Check MongoDB:
@@ -311,8 +311,8 @@ If no events show up, wait 10-20 seconds for the simulator to generate events an
 
 To start fresh:
 ```bash
-docker-compose down -v
-docker-compose up -d
+docker compose down -v
+docker compose up -d
 npm run dev:all
 ```
 

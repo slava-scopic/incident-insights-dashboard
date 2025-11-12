@@ -6,7 +6,7 @@ echo 'Setting up Incident Insights Dashboard...'
 npm install
 npm run format
 npm run build --workspace=packages/shared
-docker-compose up -d
+docker compose up -d
 sleep 20
 
 if docker exec incident-insights-mongodb mongosh --quiet --eval "db.adminCommand('ping')" > /dev/null 2>&1; then
